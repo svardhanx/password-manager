@@ -33,7 +33,6 @@ export default function LoginComponent() {
   const {
     control,
     handleSubmit,
-    reset,
     formState: { errors },
   } = useForm<LoginFormFields>({
     defaultValues,
