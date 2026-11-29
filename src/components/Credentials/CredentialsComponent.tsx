@@ -232,7 +232,7 @@ export default function CredentialsComponent() {
           My Credentials
         </h2>
         <div className="flex gap-2 items-center justify-between">
-          <section className="flex items-center gap-1 rounded-md bg-heading p-1">
+          <section className="flex items-center gap-1 rounded-md border-2 dark:border-none dark:bg-heading bg-white p-1">
             <Button
               className="w-fit transition-all"
               size="xs"
