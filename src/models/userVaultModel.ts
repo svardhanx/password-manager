@@ -27,14 +27,15 @@ const userVaultSchema = new mongoose.Schema<VaultDocument>(
     },
     email: {
       type: String,
-      required: true,
+      default: "",
       lowercase: true,
       trim: true,
     },
     password: {
       type: String,
-      required: [true, "Password is required"],
+      default: "",
     },
+    phone_number: { type: String },
     username: { type: String },
     notes: { type: String },
   },

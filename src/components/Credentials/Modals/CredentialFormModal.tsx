@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import {
   Button,
+  Checkbox,
   Modal,
+  NumberInput,
   PasswordInput,
   ScrollArea,
   Textarea,
@@ -25,11 +27,19 @@ import { useUpdateUserCredentialMutation } from "@/hooks/useUpdateUserCredential
 import { generatePassword } from "@/utils/generatePassword";
 import { useRouter } from "next/navigation";
 
-const defaultValues: CredentialType = {
+type CredentialFormValues = CredentialType & {
+  emailOptional: boolean;
+  passwordOptional: boolean;
+};
+
+const defaultValues: CredentialFormValues = {
   websiteName: "",
   websiteLink: "",
   email: "",
+  emailOptional: false,
   password: "",
+  passwordOptional: false,
+  phone_number: "",
   notes: "",
   username: "",
 };
@@ -66,7 +76,8 @@ export default function CredentialFormModal() {
     formState: { errors },
     handleSubmit,
     setValue,
-  } = useForm<CredentialType>({
+    trigger,
+  } = useForm<CredentialFormValues>({
     defaultValues,
     resolver: zodResolver(credentialSchema),
   });
@@ -97,7 +108,9 @@ export default function CredentialFormModal() {
     data.userId = userId;
 
     try {
-      const encryptedPassword = await encryptData(data.password, encryptionKey);
+      const encryptedPassword = data.password
+        ? await encryptData(data.password, encryptionKey)
+        : "";
 
       const payload = {
         userId: data.userId,
@@ -105,6 +118,7 @@ export default function CredentialFormModal() {
         websiteLink: data.websiteLink || "",
         email: data.email,
         password: encryptedPassword,
+        phone_number: data.phone_number ?? "",
         username: data.username || "",
         notes: data.notes || "",
         ...(credentialMode === "edit" && { _id: helperData?.data?._id }),
@@ -127,20 +141,37 @@ export default function CredentialFormModal() {
   useEffect(() => {
     const data = helperData?.data;
 
-    if (!credentialMode || data === null || credentialMode === "create") return;
+    if (credentialMode !== "edit" || !data) return;
+
+    let active = true;
 
     (async function () {
       try {
-        const password = await revealPassword(data?.password, encryptionKey!);
-        const resetData = { ...data, password };
-        reset(resetData);
+        const email = data.email ?? "";
+        const password = data.password
+          ? await revealPassword(data.password, encryptionKey!)
+          : "";
+
+        if (!active) return;
+
+        reset({
+          ...data,
+          email,
+          emailOptional: !email,
+          password,
+          passwordOptional: !password,
+          phone_number: data.phone_number ?? "",
+        });
       } catch (error) {
+        if (!active) return;
+
         console.error("error", error);
         setHasPasswordEncryptionFailed(true);
       }
     })();
 
     return () => {
+      active = false;
       setHasPasswordEncryptionFailed(false);
     };
   }, [credentialMode, encryptionKey, helperData?.data, reset]);
@@ -220,16 +251,34 @@ export default function CredentialFormModal() {
             name="email"
             render={({ field }) => {
               return (
-                <TextInput
-                  {...field}
-                  label="Email address"
-                  placeholder="Enter email address"
-                  type="email"
-                  error={errors.email?.message}
-                  classNames={{
-                    label: "dark:text-white! text-heading!",
-                  }}
-                />
+                <>
+                  <TextInput
+                    {...field}
+                    label="Email address"
+                    placeholder="Enter email address"
+                    type="email"
+                    error={errors.email?.message}
+                    classNames={{
+                      label: "dark:text-white! text-heading!",
+                    }}
+                  />
+                  <Controller
+                    control={control}
+                    name="emailOptional"
+                    render={({ field: { value, onChange, ...field } }) => (
+                      <Checkbox
+                        {...field}
+                        checked={value}
+                        onChange={(event) => {
+                          onChange(event.currentTarget.checked);
+                          void trigger("email");
+                        }}
+                        label="Mark as optional"
+                        size="xs"
+                      />
+                    )}
+                  />
+                </>
               );
             }}
           />
@@ -254,9 +303,49 @@ export default function CredentialFormModal() {
                   >
                     Generate a password
                   </p>
+                  <Controller
+                    control={control}
+                    name="passwordOptional"
+                    render={({ field: { value, onChange, ...field } }) => (
+                      <Checkbox
+                        {...field}
+                        checked={value}
+                        onChange={(event) => {
+                          onChange(event.currentTarget.checked);
+                          void trigger("password");
+                        }}
+                        label="Mark as optional"
+                        size="xs"
+                      />
+                    )}
+                  />
                 </div>
               );
             }}
+          />
+          <Controller
+            control={control}
+            name="phone_number"
+            render={({ field: { onChange, ...field } }) => (
+              <NumberInput
+                {...field}
+                label="Phone number (optional)"
+                placeholder="Enter phone number"
+                type="tel"
+                allowDecimal={false}
+                allowNegative={false}
+                trimLeadingZeroesOnBlur={false}
+                withKeyboardEvents={false}
+                hideControls
+                onValueChange={({ value }, { source }) => {
+                  if (source === "event") onChange(value);
+                }}
+                error={errors.phone_number?.message}
+                classNames={{
+                  label: "dark:text-white! text-heading!",
+                }}
+              />
+            )}
           />
           <Controller
             control={control}

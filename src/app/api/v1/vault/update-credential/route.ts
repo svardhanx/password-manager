@@ -40,6 +40,7 @@ export async function PUT(request: NextRequest) {
       websiteLink: data.websiteLink || "",
       email: data.email,
       password: data.password,
+      phone_number: data.phone_number,
       username: data.username || "",
       notes: data.notes || "",
     });

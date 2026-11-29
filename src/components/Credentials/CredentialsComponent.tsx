@@ -100,6 +100,7 @@ export default function CredentialsComponent() {
       websiteName: credential.websiteName,
       email: credential.email,
       password: credential.password,
+      phone_number: credential.phone_number,
       username: credential.username,
       notes: credential.notes,
     }));
@@ -152,6 +153,10 @@ export default function CredentialsComponent() {
           </p>
         );
       },
+    }) as ColumnDef<CredentialType>,
+    columnHelper.accessor("phone_number", {
+      header: "Phone Number",
+      cell: (info) => info.getValue() || "---",
     }) as ColumnDef<CredentialType>,
     columnHelper.accessor("password", {
       header: "Password",
