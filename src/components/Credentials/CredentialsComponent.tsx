@@ -26,6 +26,7 @@ import { useGetUserSecurityQuery } from "@/hooks/useGetUserSecurityQuery";
 import toast from "react-hot-toast";
 import { clearPassword } from "@/store/slices/common";
 import Link from "next/link";
+import { logError } from "@/utils/logError";
 
 const columnHelper = createColumnHelper<CredentialType>();
 
@@ -37,7 +38,9 @@ export default function CredentialsComponent() {
   const os = useOs();
 
   const [view, setView] = useState<ViewType>(os === "ios" ? "grid" : "table");
+
   const [rowsPerPage, setRowsPerPage] = useState<string | null>("10");
+
   const [page, setPage] = useState<number>(1);
 
   const [search, setSearch] = useDebouncedState("", 400);
@@ -47,7 +50,7 @@ export default function CredentialsComponent() {
   const { data: userSaltData, dataUpdatedAt: userSaltDataUpdatedAt } =
     useGetUserSecurityQuery(
       { id: session?.user.id },
-      Boolean(session?.user.id) && Boolean(password),
+      Boolean(session?.user.id),
     );
 
   const router = useRouter();
@@ -208,8 +211,7 @@ export default function CredentialsComponent() {
         if (!key) throw new Error("Error generating encryption key");
         router.replace("/credentials");
       } catch (error) {
-        console.error("error", error);
-        toast.error("Something went wrong. Salt was missing.");
+        logError("error occurred when generating an encryption key", error);
         router.push("/auth/unlock");
       } finally {
         clearPassword();

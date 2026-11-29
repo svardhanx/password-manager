@@ -1,6 +1,7 @@
 import { connectMongo } from "@/db/dbConfig";
 import vaultItemSchema from "@/lib/schema/vaultItemSchema";
 import { UserVault } from "@/models/userVaultModel";
+import { logError } from "@/utils/logError";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
@@ -54,7 +55,7 @@ export async function POST(request: NextRequest) {
       { status: 201 },
     );
   } catch (error) {
-    console.error("Error while adding a vault item ->", error);
+    logError("Error while adding a vault item ->", error);
     return NextResponse.json(
       {
         success: false,

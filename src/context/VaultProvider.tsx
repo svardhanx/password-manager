@@ -10,12 +10,13 @@ export default function VaultProvider({ children }: ReactChildren) {
 
   const unlockVault = useCallback(
     async (masterPassword: string, salt: string) => {
+      if (!masterPassword || !salt) return null;
       const key = await encryptionKeyGenerator(masterPassword, salt);
       setEncryptionKey(key);
       setSalt(salt);
       return key;
     },
-    []
+    [],
   );
 
   const lockVault = useCallback(() => {

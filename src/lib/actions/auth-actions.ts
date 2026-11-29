@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { auth } from "../auth";
+import { logError } from "@/utils/logError";
 
 export async function signUp(name: string, email: string, password: string) {
   const result = await auth.api.signUpEmail({
@@ -33,7 +34,7 @@ export async function deleteUser(password: string) {
     return result;
   } catch (error) {
     if (error instanceof Error) {
-      console.error("ERROR: ", error);
+      logError("ERROR: ", error);
       return {
         success: false,
         message: error?.message ?? "Unknown error",

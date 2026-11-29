@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { Kysely } from "kysely";
 import { LibsqlDialect } from "@libsql/kysely-libsql";
+import { logError } from "@/utils/logError";
 
 const mongoURI: string = process.env.MONGO_URI!;
 
@@ -13,14 +14,14 @@ export async function connectMongo() {
     });
     connection.on("error", (error) => {
       console.log("Error connecting to Database");
-      console.error("Error: ", error.message);
+      logError("Error: ", error.message);
       process.exit();
     });
   } catch (error) {
     if (error instanceof Error) {
-      console.error("Something went wrong");
-      console.error("Error Name:", error.name);
-      console.error("Error Message: ", error.message);
+      logError("Something went wrong", error);
+      logError("Error Name:", error.name);
+      logError("Error Message: ", error.message);
     }
   }
 }

@@ -26,6 +26,7 @@ import revealPassword from "@/utils/revealPassword";
 import { useUpdateUserCredentialMutation } from "@/hooks/useUpdateUserCredentialMutation";
 import { generatePassword } from "@/utils/generatePassword";
 import { useRouter } from "next/navigation";
+import { logError } from "@/utils/logError";
 
 type CredentialFormValues = CredentialType & {
   emailOptional: boolean;
@@ -134,7 +135,7 @@ export default function CredentialFormModal() {
 
       handleClose();
     } catch (error) {
-      console.error("Error requesting a mutation", error);
+      logError("Error requesting a mutation", error);
     }
   }
 
@@ -165,7 +166,7 @@ export default function CredentialFormModal() {
       } catch (error) {
         if (!active) return;
 
-        console.error("error", error);
+        logError("error", error);
         setHasPasswordEncryptionFailed(true);
       }
     })();

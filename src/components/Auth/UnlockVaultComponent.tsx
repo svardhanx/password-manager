@@ -6,6 +6,7 @@ import { useGetUserSecurityQuery } from "@/hooks/useGetUserSecurityQuery";
 import { authClientSignOut, useSession } from "@/lib/auth-client";
 import { setPassword } from "@/store/slices/common";
 import decryptData from "@/utils/decrypt";
+import { logError } from "@/utils/logError";
 import { Button, PasswordInput } from "@mantine/core";
 import { KeyRound } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -56,11 +57,13 @@ export default function UnlockVaultComponent() {
     try {
       const key = await unlockVault(password, userSaltData?.salt);
 
+      if (!key) throw new Error("error generating encryption key");
+
       await decryptData(userSaltData?.encryptedVerifier, key);
 
       router.replace("/credentials");
     } catch (error) {
-      console.error("Error decrypting", error);
+      logError("Error decrypting", error);
       toast.error("Incorrect password");
       if (userSaltDataIsError) {
         toast.error("Error - cannot unlock vault.");

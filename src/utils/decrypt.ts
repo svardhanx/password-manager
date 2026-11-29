@@ -1,3 +1,5 @@
+import { logError } from "./logError";
+
 async function decryptData(cipher: string, key: CryptoKey): Promise<string> {
   try {
     const binaryString = atob(cipher);
@@ -23,7 +25,7 @@ async function decryptData(cipher: string, key: CryptoKey): Promise<string> {
     return decryptedPassword;
   } catch (error) {
     if (error instanceof Error) {
-      console.error("Decryption error: ", error);
+      logError("Decryption error: ", error);
       return error?.message;
     } else {
       return "Error Occurred";

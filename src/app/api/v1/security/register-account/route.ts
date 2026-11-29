@@ -1,6 +1,7 @@
 import { connectMongo } from "@/db/dbConfig";
 import { UserSecurity } from "@/models/userSecurityModel";
 import { userSecuritySchema } from "@/types/user-security-schema";
+import { logError } from "@/utils/logError";
 // import bcrypt from "bcryptjs";
 import { NextRequest, NextResponse } from "next/server";
 import z from "zod";
@@ -37,7 +38,7 @@ export async function POST(request: NextRequest) {
       { status: 201 },
     );
   } catch (error) {
-    console.error("Error in registering account:", error);
+    logError("Error in registering account:", error);
     if (error instanceof z.ZodError) {
       return NextResponse.json({
         message: "validation error",

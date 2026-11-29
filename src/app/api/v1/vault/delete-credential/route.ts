@@ -26,7 +26,7 @@ export async function DELETE(request: NextRequest) {
       { status: 200 },
     );
   } catch (error) {
-    console.error("Error while deleting a vault item ->", error);
+    logError("Error while deleting a vault item ->", error);
     return NextResponse.json(
       {
         success: false,
