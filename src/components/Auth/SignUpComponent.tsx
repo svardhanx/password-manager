@@ -58,6 +58,7 @@ export default function SignUpComponent() {
           const user = ctx.data.user;
           const salt = nanoid();
           const key = await unlockVault(data.password, salt);
+          if (!key) throw new Error("sign up failed.");
           const encryptedVerifier = await encryptData(user?.id, key);
 
           const payload = {

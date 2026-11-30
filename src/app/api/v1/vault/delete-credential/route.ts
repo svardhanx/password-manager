@@ -1,5 +1,6 @@
 import { connectMongo } from "@/db/dbConfig";
 import { UserVault } from "@/models/userVaultModel";
+import { logError } from "@/utils/logError";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function DELETE(request: NextRequest) {
