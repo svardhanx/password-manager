@@ -1,5 +1,6 @@
 import { connectMongo } from "@/db/dbConfig";
 import { UserSecurity } from "@/models/userSecurityModel";
+import { logError } from "@/utils/logError";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(
@@ -46,7 +47,7 @@ export async function GET(
       encryptedVerifier,
     });
   } catch (error) {
-    console.error("Error in retrieving salt logic:", error);
+    logError("Error in retrieving salt logic:", error);
     if (error instanceof Error) {
       return NextResponse.json(
         {

@@ -15,6 +15,8 @@ export default function PasswordRow({
 }) {
   const dispatch = useAppDispatch();
 
+  if (!original.password) return <span>---</span>;
+
   return (
     <div className={cn("flex items-center gap-2", className)}>
       <p className="text-black dark:text-white">●●●●●●●●●●●●</p>

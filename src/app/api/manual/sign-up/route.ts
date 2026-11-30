@@ -1,4 +1,5 @@
 import { signUp } from "@/lib/actions/auth-actions";
+import { logError } from "@/utils/logError";
 import { type NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
@@ -10,21 +11,21 @@ export async function POST(request: NextRequest) {
         {
           message: "Name is required",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (!email) {
       return NextResponse.json(
         { message: "Email missing in your request" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (!password) {
       return NextResponse.json(
         { message: "Password missing in your request" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -32,7 +33,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true, response });
   } catch (error) {
-    console.error("Error: ", error);
+    logError("Error: ", error);
     if (error instanceof Error) {
       return NextResponse.json({ success: false, message: error?.message });
     } else {

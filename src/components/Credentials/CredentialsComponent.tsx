@@ -26,6 +26,7 @@ import { useGetUserSecurityQuery } from "@/hooks/useGetUserSecurityQuery";
 import toast from "react-hot-toast";
 import { clearPassword } from "@/store/slices/common";
 import Link from "next/link";
+import { logError } from "@/utils/logError";
 
 const columnHelper = createColumnHelper<CredentialType>();
 
@@ -37,7 +38,9 @@ export default function CredentialsComponent() {
   const os = useOs();
 
   const [view, setView] = useState<ViewType>(os === "ios" ? "grid" : "table");
+
   const [rowsPerPage, setRowsPerPage] = useState<string | null>("10");
+
   const [page, setPage] = useState<number>(1);
 
   const [search, setSearch] = useDebouncedState("", 400);
@@ -47,7 +50,7 @@ export default function CredentialsComponent() {
   const { data: userSaltData, dataUpdatedAt: userSaltDataUpdatedAt } =
     useGetUserSecurityQuery(
       { id: session?.user.id },
-      Boolean(session?.user.id) && Boolean(password),
+      Boolean(session?.user.id),
     );
 
   const router = useRouter();
@@ -100,6 +103,7 @@ export default function CredentialsComponent() {
       websiteName: credential.websiteName,
       email: credential.email,
       password: credential.password,
+      phone_number: credential.phone_number,
       username: credential.username,
       notes: credential.notes,
     }));
@@ -153,6 +157,10 @@ export default function CredentialsComponent() {
         );
       },
     }) as ColumnDef<CredentialType>,
+    columnHelper.accessor("phone_number", {
+      header: "Phone Number",
+      cell: (info) => info.getValue() || "---",
+    }) as ColumnDef<CredentialType>,
     columnHelper.accessor("password", {
       header: "Password",
       cell: (info) => {
@@ -203,8 +211,7 @@ export default function CredentialsComponent() {
         if (!key) throw new Error("Error generating encryption key");
         router.replace("/credentials");
       } catch (error) {
-        console.error("error", error);
-        toast.error("Something went wrong. Salt was missing.");
+        logError("error occurred when generating an encryption key", error);
         router.push("/auth/unlock");
       } finally {
         clearPassword();
@@ -227,7 +234,7 @@ export default function CredentialsComponent() {
           My Credentials
         </h2>
         <div className="flex gap-2 items-center justify-between">
-          <section className="flex items-center gap-1 rounded-md bg-heading p-1">
+          <section className="flex items-center gap-1 rounded-md border-2 dark:border-none dark:bg-heading bg-white p-1">
             <Button
               className="w-fit transition-all"
               size="xs"

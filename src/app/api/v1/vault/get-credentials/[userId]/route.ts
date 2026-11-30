@@ -1,5 +1,6 @@
 import { connectMongo } from "@/db/dbConfig";
 import { UserVault } from "@/models/userVaultModel";
+import { logError } from "@/utils/logError";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(
@@ -66,7 +67,7 @@ export async function GET(
       { status: 200 },
     );
   } catch (error) {
-    console.error("Error fetching credentials->", error);
+    logError("Error fetching credentials->", error);
 
     return NextResponse.json(
       {

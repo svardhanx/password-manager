@@ -1,13 +1,7 @@
 "use client";
 
 import { useState } from "react";
-// import useVault from "@/hooks/use-vault-hook";
-// import { useGetUserSecurityQuery } from "@/hooks/useGetUserSecurityQuery";
-import {
-  authClientSignIn,
-  // authClientSignOut,
-  // useSession,
-} from "@/lib/auth-client";
+import { authClientSignIn } from "@/lib/auth-client";
 import { loginSchema } from "@/lib/schema/loginSchema";
 import { LoginFormFields } from "@/types/form-fields";
 import { BRAND_NAME } from "@/utils/constants";
@@ -33,7 +27,6 @@ export default function LoginComponent() {
   const {
     control,
     handleSubmit,
-    reset,
     formState: { errors },
   } = useForm<LoginFormFields>({
     defaultValues,
@@ -78,33 +71,6 @@ export default function LoginComponent() {
       },
     );
   }
-
-  // useEffect(() => {
-  //   if (!userSaltData?.salt || !password || status !== "success") return;
-
-  //   async function unlock() {
-  //     try {
-  //       const key = await unlockVault(password, userSaltData.salt);
-
-  //       if (!key) throw new Error("Error generating encryption key");
-
-  //       router.replace("/credentials");
-
-  //       setLoading(false);
-  //       reset();
-  //     } catch (error) {
-  //       console.error("error", error);
-  //       toast.error("Something went wrong. Salt was missing.");
-  //       await authClientSignOut();
-  //       setLoading(false);
-  //     } finally {
-  //       setPassword("");
-  //     }
-  //   }
-
-  //   unlock();
-
-  // }, [userSaltData?.salt, password, status]);
 
   return (
     <div className="card-base flex flex-col gap-3 items-center justify-center h-full md:h-fit w-lg p-3">

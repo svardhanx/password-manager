@@ -5,6 +5,7 @@ export type CredentialType = {
   websiteName: string;
   email: string;
   password: string;
+  phone_number?: string;
   username?: string;
   notes?: string;
 };

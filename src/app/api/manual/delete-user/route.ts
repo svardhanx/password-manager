@@ -3,6 +3,7 @@ import { deleteUser } from "@/lib/actions/auth-actions";
 import { auth } from "@/lib/auth";
 import { UserSecurity } from "@/models/userSecurityModel";
 import { UserVault } from "@/models/userVaultModel";
+import { logError } from "@/utils/logError";
 import mongoose from "mongoose";
 import { headers } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
@@ -48,7 +49,7 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json(response);
   } catch (error) {
     await dbSession.abortTransaction();
-    console.error("Error occurred", error);
+    logError("Error occurred", error);
     if (error instanceof Error) {
       return NextResponse.json({ message: error.message }, { status: 500 });
     }
