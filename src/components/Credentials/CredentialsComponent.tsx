@@ -277,6 +277,7 @@ export default function CredentialsComponent() {
           />
           <div className="flex items-center gap-2">
             <Menu shadow="md" position="bottom-end">
+              <Menu.Label>Sort by</Menu.Label>
               <Menu.Target>
                 <ActionIcon variant="transparent" aria-label="Sort credentials">
                   <ArrowUpDown
