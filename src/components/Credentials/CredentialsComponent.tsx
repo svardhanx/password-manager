@@ -7,7 +7,13 @@ import { CredentialType } from "@/types/password-credentials";
 import { Button, TextInput } from "@mantine/core";
 import DataTable from "@/ui/datatable";
 import { ColumnDef, createColumnHelper } from "@tanstack/react-table";
-import { LayoutGrid, List, PlusCircle, Search } from "lucide-react";
+import {
+  ArrowUpDown,
+  LayoutGrid,
+  List,
+  PlusCircle,
+  Search,
+} from "lucide-react";
 import { useSession } from "@/lib/auth-client";
 import { useGetUserCredentialsQuery } from "@/hooks/useGetUserCredentialsQuery";
 import ViewPasswordModal from "./Modals/ViewPasswordModal";
@@ -27,6 +33,7 @@ import toast from "react-hot-toast";
 import { clearPassword } from "@/store/slices/common";
 import Link from "next/link";
 import { logError } from "@/utils/logError";
+import SubHeader from "../Common/SubHeader";
 
 const columnHelper = createColumnHelper<CredentialType>();
 
@@ -230,29 +237,10 @@ export default function CredentialsComponent() {
   return (
     <div className="flex flex-auto flex-col gap-3 items-center p-4">
       <div className="flex flex-col md:flex-row p-2 gap-2 justify-between w-full">
-        <h2 className="font-bold text-lg md:text-2xl text-black dark:text-white">
-          My Credentials
-        </h2>
-        <div className="flex gap-2 items-center justify-between">
-          <section className="flex items-center gap-1 rounded-md border-2 dark:border-none dark:bg-heading bg-white p-1">
-            <Button
-              className="w-fit transition-all"
-              size="xs"
-              variant={view === "table" ? "primary" : "transparent"}
-              onClick={() => setView("table")}
-            >
-              <List size={18} className="text-heading dark:text-white" />
-            </Button>
-            <Button
-              className="w-fit transition-all"
-              size="xs"
-              variant={view === "grid" ? "primary" : "transparent"}
-              onClick={() => setView("grid")}
-            >
-              <LayoutGrid size={18} className="text-heading dark:text-white" />
-            </Button>
-          </section>
-
+        <div className="flex gap-2 items-center justify-between w-full">
+          <h2 className="font-bold text-lg md:text-2xl text-black dark:text-white">
+            My Credentials
+          </h2>
           <Button
             onClick={() =>
               dispatch(openCredentialModal({ mode: "create", data: null }))
@@ -274,34 +262,65 @@ export default function CredentialsComponent() {
         className="w-full"
         leftSection={<Search size={18} />}
       />
-      {view === "table" && (
-        <DataTable<CredentialType>
-          columns={columns}
-          data={credentials}
-          noDataText="Your credentials list is currently empty. Click the 'Add New' button to fill it up."
-          isLoading={credentialsDataLoading}
-          subHeaderTitle="Credentials"
-          subHeaderDescription="A list of all the credentials"
+
+      <div className="card-base w-full">
+        <section className="flex gap-2 mb-4 items-center justify-end md:justify-between w-full flex-auto">
+          <SubHeader
+            title={"Credentials"}
+            description={"A list of all the credentials"}
+          />
+          <div className="flex items-center gap-2">
+            <ArrowUpDown size={17} className="cursor-pointer" />
+            <section className="flex items-center gap-1 rounded-md border-2 dark:border-none dark:bg-heading bg-white p-1">
+              <Button
+                className="w-fit transition-all"
+                size="xs"
+                variant={view === "table" ? "primary" : "transparent"}
+                onClick={() => setView("table")}
+              >
+                <List size={18} className="text-heading dark:text-white" />
+              </Button>
+              <Button
+                className="w-fit transition-all"
+                size="xs"
+                variant={view === "grid" ? "primary" : "transparent"}
+                onClick={() => setView("grid")}
+              >
+                <LayoutGrid
+                  size={18}
+                  className="text-heading dark:text-white"
+                />
+              </Button>
+            </section>
+          </div>
+        </section>
+
+        {view === "table" && (
+          <DataTable<CredentialType>
+            columns={columns}
+            data={credentials}
+            noDataText="Your credentials list is currently empty. Click the 'Add New' button to fill it up."
+            isLoading={credentialsDataLoading}
+          />
+        )}
+        {view === "grid" && (
+          <section className="w-full flex flex-wrap gap-2 md:grid md:grid-cols-4 md:gap-4 my-2">
+            {credentials.map((credential) => (
+              <CredentialCard key={nanoid()} credential={credential} />
+            ))}
+          </section>
+        )}
+
+        <PaginationComponent
+          page={page}
+          setPage={setPage}
+          rowsPerPage={rowsPerPage}
+          setRowsPerPage={setRowsPerPage}
+          totalDocs={totalDocs}
+          totalPages={totalPages}
+          view={view}
         />
-      )}
-
-      {view === "grid" && (
-        <div className="w-full flex flex-wrap gap-2 md:grid md:grid-cols-4 md:gap-4 my-2">
-          {credentials.map((credential) => (
-            <CredentialCard key={nanoid()} credential={credential} />
-          ))}
-        </div>
-      )}
-
-      <PaginationComponent
-        page={page}
-        setPage={setPage}
-        rowsPerPage={rowsPerPage}
-        setRowsPerPage={setRowsPerPage}
-        totalDocs={totalDocs}
-        totalPages={totalPages}
-        view={view}
-      />
+      </div>
       <CredentialFormModal />
       <ViewPasswordModal />
       <DeleteCredentialPopup />
