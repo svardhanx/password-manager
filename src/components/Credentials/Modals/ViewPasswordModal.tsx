@@ -60,7 +60,7 @@ export default function ViewPasswordModal() {
   async function handleCopyPassword() {
     await navigator.clipboard.writeText(decryptedPassword);
 
-    toast.success("Password copied successfully.");
+    toast.success("Password copied successfully");
 
     handleClose();
   }
