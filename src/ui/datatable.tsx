@@ -1,6 +1,5 @@
 "use client";
 
-import SubHeader from "@/components/Common/SubHeader";
 import { ScrollArea, Skeleton, Table } from "@mantine/core";
 import {
   ColumnDef,
@@ -24,8 +23,6 @@ export default function DataTable<TData>({
   columns,
   data,
   noDataText,
-  subHeaderTitle,
-  subHeaderDescription,
   isLoading = false,
 }: Props<TData>) {
   // eslint-disable-next-line react-hooks/incompatible-library
@@ -48,11 +45,7 @@ export default function DataTable<TData>({
   ).fill(0);
 
   return (
-    <div className="card-base text-black w-full">
-      <SubHeader
-        title={subHeaderTitle ?? ""}
-        description={subHeaderDescription ?? ""}
-      />
+    <div className="text-black w-full">
       {!isLoading && (
         <ScrollArea w={"100%"} scrollbarSize={5} scrollbars="x">
           <Table withTableBorder withRowBorders withColumnBorders>

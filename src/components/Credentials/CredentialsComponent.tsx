@@ -4,16 +4,24 @@ import { useEffect, useMemo, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/hooks/redux-hooks";
 import { openCredentialModal } from "@/store/slices/credentials";
 import { CredentialType } from "@/types/password-credentials";
-import { Button, TextInput } from "@mantine/core";
+import { ActionIcon, Button, Menu, TextInput } from "@mantine/core";
 import DataTable from "@/ui/datatable";
 import { ColumnDef, createColumnHelper } from "@tanstack/react-table";
-import { LayoutGrid, List, PlusCircle, Search } from "lucide-react";
+import {
+  ArrowUpDown,
+  Check,
+  LayoutGrid,
+  List,
+  PlusCircle,
+  Search,
+} from "lucide-react";
 import { useSession } from "@/lib/auth-client";
 import { useGetUserCredentialsQuery } from "@/hooks/useGetUserCredentialsQuery";
 import ViewPasswordModal from "./Modals/ViewPasswordModal";
 import { useRouter } from "next/navigation";
 import useVault from "@/hooks/use-vault-hook";
 import CredentialFormModal from "./Modals/CredentialFormModal";
+import CredentialDetailsModal from "./Modals/CredentialDetailsModal";
 import DeleteCredentialPopup from "./Modals/DeleteCredentialPopup";
 import { useDebouncedState, useOs } from "@mantine/hooks";
 import PaginationComponent from "../Common/PaginationComponent";
@@ -27,8 +35,11 @@ import toast from "react-hot-toast";
 import { clearPassword } from "@/store/slices/common";
 import Link from "next/link";
 import { logError } from "@/utils/logError";
+import { formatCredentialTimestamp } from "@/utils/formatCredentialTimestamp";
+import SubHeader from "../Common/SubHeader";
 
 const columnHelper = createColumnHelper<CredentialType>();
+const sortOptions = ["earliest", "latest"] as const;
 
 export default function CredentialsComponent() {
   const dispatch = useAppDispatch();
@@ -42,6 +53,8 @@ export default function CredentialsComponent() {
   const [rowsPerPage, setRowsPerPage] = useState<string | null>("10");
 
   const [page, setPage] = useState<number>(1);
+  const [sortOrder, setSortOrder] =
+    useState<(typeof sortOptions)[number]>("earliest");
 
   const [search, setSearch] = useDebouncedState("", 400);
 
@@ -60,43 +73,27 @@ export default function CredentialsComponent() {
   const userId = session?.user.id;
 
   // ! GET CREDENTIALS API HERE
-  const {
-    data: credentialsData,
-    dataUpdatedAt: credentialsDataUpdatedAt,
-    isFetching: credentialsDataLoading,
-    refetch: refetchCredentialsData,
-  } = useGetUserCredentialsQuery(
-    {
-      params: userId!,
-      queryParams: {
-        page: page,
-        limit: rowsPerPage!,
-        ...(search && { search }),
+  const { data: credentialsData, isFetching: credentialsDataLoading } =
+    useGetUserCredentialsQuery(
+      {
+        params: userId!,
+        queryParams: {
+          page: page,
+          limit: rowsPerPage!,
+          sort: sortOrder,
+          ...(search && { search }),
+        },
       },
-    },
-    Boolean(userId),
-  );
+      Boolean(userId),
+    );
 
-  const totalPages = credentialsData?.data?.totalPages;
-
-  const totalDocs = credentialsData?.data?.totalDocs;
-
-  useEffect(() => {
-    if (!userId) return;
-
-    refetchCredentialsData();
-  }, [page, rowsPerPage, search, userId, refetchCredentialsData]);
+  const totalPages = credentialsData?.data?.totalPages ?? 0;
+  const totalDocs = credentialsData?.data?.totalDocs ?? 0;
 
   const credentials = useMemo(() => {
-    if (!credentialsDataUpdatedAt) return [] as CredentialType[];
+    const credentials: CredentialType[] = credentialsData?.data?.docs ?? [];
 
-    const credentials = credentialsData?.data?.docs as CredentialType[];
-
-    if (credentials?.length === 0) {
-      return [] as CredentialType[];
-    }
-
-    return credentials?.map((credential) => ({
+    return credentials.map((credential) => ({
       _id: credential?._id,
       // userId: credential.userId,
       websiteLink: credential?.websiteLink,
@@ -106,8 +103,10 @@ export default function CredentialsComponent() {
       phone_number: credential.phone_number,
       username: credential.username,
       notes: credential.notes,
+      createdAt: credential.createdAt,
+      updatedAt: credential.updatedAt,
     }));
-  }, [credentialsDataUpdatedAt, credentialsData]);
+  }, [credentialsData]);
 
   async function copyEmailAddressToClipboard(email: string) {
     if (email === "" || !email) return;
@@ -192,6 +191,14 @@ export default function CredentialsComponent() {
         return notes;
       },
     }) as ColumnDef<CredentialType>,
+    columnHelper.accessor("createdAt", {
+      header: "Added on",
+      cell: (info) => formatCredentialTimestamp(info.getValue()),
+    }) as ColumnDef<CredentialType>,
+    columnHelper.accessor("updatedAt", {
+      header: "Updated on",
+      cell: (info) => formatCredentialTimestamp(info.getValue()),
+    }) as ColumnDef<CredentialType>,
     columnHelper.display({
       id: "actions",
       header: "Actions",
@@ -230,29 +237,10 @@ export default function CredentialsComponent() {
   return (
     <div className="flex flex-auto flex-col gap-3 items-center p-4">
       <div className="flex flex-col md:flex-row p-2 gap-2 justify-between w-full">
-        <h2 className="font-bold text-lg md:text-2xl text-black dark:text-white">
-          My Credentials
-        </h2>
-        <div className="flex gap-2 items-center justify-between">
-          <section className="flex items-center gap-1 rounded-md border-2 dark:border-none dark:bg-heading bg-white p-1">
-            <Button
-              className="w-fit transition-all"
-              size="xs"
-              variant={view === "table" ? "primary" : "transparent"}
-              onClick={() => setView("table")}
-            >
-              <List size={18} className="text-heading dark:text-white" />
-            </Button>
-            <Button
-              className="w-fit transition-all"
-              size="xs"
-              variant={view === "grid" ? "primary" : "transparent"}
-              onClick={() => setView("grid")}
-            >
-              <LayoutGrid size={18} className="text-heading dark:text-white" />
-            </Button>
-          </section>
-
+        <div className="flex gap-2 items-center justify-between w-full">
+          <h2 className="font-bold text-lg md:text-2xl text-black dark:text-white">
+            My Credentials
+          </h2>
           <Button
             onClick={() =>
               dispatch(openCredentialModal({ mode: "create", data: null }))
@@ -266,40 +254,100 @@ export default function CredentialsComponent() {
 
       <TextInput
         defaultValue={search}
-        onChange={(e) => setSearch(e.currentTarget.value)}
-        placeholder="Search with website name..."
+        onChange={(e) => {
+          setSearch(e.currentTarget.value);
+          setPage(1);
+        }}
+        placeholder="Search by website name or email address..."
         className="w-full"
         leftSection={<Search size={18} />}
       />
-      {view === "table" && (
-        <DataTable<CredentialType>
-          columns={columns}
-          data={credentials}
-          noDataText="Your credentials list is currently empty. Click the 'Add New' button to fill it up."
-          isLoading={credentialsDataLoading}
-          subHeaderTitle="Credentials"
-          subHeaderDescription="A list of all the credentials"
+
+      <div className="card-base w-full">
+        <section className="flex gap-2 mb-4 items-center justify-end md:justify-between w-full flex-auto">
+          <SubHeader
+            title={"Credentials"}
+            description={"A list of all the credentials"}
+          />
+          <div className="flex items-center gap-2">
+            <Menu shadow="md" position="bottom-end">
+              <Menu.Label>Sort by</Menu.Label>
+              <Menu.Target>
+                <ActionIcon variant="transparent" aria-label="Sort credentials">
+                  <ArrowUpDown
+                    size={17}
+                    className="text-heading dark:text-white"
+                  />
+                </ActionIcon>
+              </Menu.Target>
+              <Menu.Dropdown>
+                {sortOptions.map((option) => (
+                  <Menu.Item
+                    key={option}
+                    aria-current={sortOrder === option ? "true" : undefined}
+                    rightSection={sortOrder === option && <Check size={14} />}
+                    onClick={() => {
+                      setSortOrder(option);
+                      setPage(1);
+                    }}
+                  >
+                    Sort by {option}
+                  </Menu.Item>
+                ))}
+              </Menu.Dropdown>
+            </Menu>
+            <section className="flex items-center gap-1 rounded-md border-2 dark:border-none dark:bg-heading bg-white p-1">
+              <Button
+                className="w-fit transition-all"
+                size="xs"
+                variant={view === "table" ? "primary" : "transparent"}
+                onClick={() => setView("table")}
+              >
+                <List size={18} className="text-heading dark:text-white" />
+              </Button>
+              <Button
+                className="w-fit transition-all"
+                size="xs"
+                variant={view === "grid" ? "primary" : "transparent"}
+                onClick={() => setView("grid")}
+              >
+                <LayoutGrid
+                  size={18}
+                  className="text-heading dark:text-white"
+                />
+              </Button>
+            </section>
+          </div>
+        </section>
+
+        {view === "table" && (
+          <DataTable<CredentialType>
+            columns={columns}
+            data={credentials}
+            noDataText="Your credentials list is currently empty. Click the 'Add New' button to fill it up."
+            isLoading={credentialsDataLoading}
+          />
+        )}
+        {view === "grid" && (
+          <section className="w-full flex flex-wrap gap-2 md:grid md:grid-cols-4 md:gap-4 my-2">
+            {credentials.map((credential) => (
+              <CredentialCard key={nanoid()} credential={credential} />
+            ))}
+          </section>
+        )}
+
+        <PaginationComponent
+          page={page}
+          setPage={setPage}
+          rowsPerPage={rowsPerPage}
+          setRowsPerPage={setRowsPerPage}
+          totalDocs={totalDocs}
+          totalPages={totalPages}
+          view={view}
         />
-      )}
-
-      {view === "grid" && (
-        <div className="w-full flex flex-wrap gap-2 md:grid md:grid-cols-4 md:gap-4 my-2">
-          {credentials.map((credential) => (
-            <CredentialCard key={nanoid()} credential={credential} />
-          ))}
-        </div>
-      )}
-
-      <PaginationComponent
-        page={page}
-        setPage={setPage}
-        rowsPerPage={rowsPerPage}
-        setRowsPerPage={setRowsPerPage}
-        totalDocs={totalDocs}
-        totalPages={totalPages}
-        view={view}
-      />
+      </div>
       <CredentialFormModal />
+      <CredentialDetailsModal />
       <ViewPasswordModal />
       <DeleteCredentialPopup />
     </div>

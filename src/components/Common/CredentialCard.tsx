@@ -13,7 +13,7 @@ export default function CredentialCard({
         <p className="text-heading dark:text-white text-base font-medium">
           {credential.websiteName}
         </p>
-        <MenuComponent original={credential} />
+        <MenuComponent original={credential} showMoreDetails />
       </div>
       <p className="text-sm text-sub-heading dark:text-white font-normal">
         {credential.email}

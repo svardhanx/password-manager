@@ -6,7 +6,7 @@ export default function SubHeader({
   description: string;
 }) {
   return (
-    <div className="flex flex-col mb-4">
+    <div className="md:flex md:flex-col hidden">
       <h4 className="text-2xl font-bold text-black dark:text-white">{title}</h4>
       <p className="text-sm text-muted-foreground dark:text-white">
         {description}

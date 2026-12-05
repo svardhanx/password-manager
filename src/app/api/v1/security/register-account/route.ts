@@ -2,7 +2,6 @@ import { connectMongo } from "@/db/dbConfig";
 import { UserSecurity } from "@/models/userSecurityModel";
 import { userSecuritySchema } from "@/types/user-security-schema";
 import { logError } from "@/utils/logError";
-// import bcrypt from "bcryptjs";
 import { NextRequest, NextResponse } from "next/server";
 import z from "zod";
 
@@ -12,8 +11,6 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
 
     const data = userSecuritySchema.parse(body);
-
-    // const masterPassword = await bcrypt.hash(data.password, 12);
 
     const userSecurity = await UserSecurity.create({
       userId: data.userId,

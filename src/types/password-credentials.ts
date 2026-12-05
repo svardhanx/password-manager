@@ -8,4 +8,6 @@ export type CredentialType = {
   phone_number?: string;
   username?: string;
   notes?: string;
+  createdAt?: string;
+  updatedAt?: string;
 };

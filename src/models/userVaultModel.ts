@@ -2,11 +2,11 @@ import { CredentialType } from "@/types/password-credentials";
 import mongoose from "mongoose";
 import mongoosePaginate from "mongoose-paginate-v2";
 
-type UserVault = Omit<CredentialType, "_id">;
+type UserVault = Omit<CredentialType, "_id" | "createdAt" | "updatedAt">;
 
 interface VaultDocument extends UserVault, mongoose.Document {
-  // page: number;
-  // limit: number;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 const userVaultSchema = new mongoose.Schema<VaultDocument>(
