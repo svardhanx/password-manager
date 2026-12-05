@@ -79,21 +79,19 @@ export default function CredentialsComponent() {
   const userId = session?.user.id;
 
   // ! GET CREDENTIALS API HERE
-  const {
-    data: credentialsData,
-    isFetching: credentialsDataLoading,
-  } = useGetUserCredentialsQuery(
-    {
-      params: userId!,
-      queryParams: {
-        page: page,
-        limit: rowsPerPage!,
-        sort: sortOrder,
-        ...(search && { search }),
+  const { data: credentialsData, isFetching: credentialsDataLoading } =
+    useGetUserCredentialsQuery(
+      {
+        params: userId!,
+        queryParams: {
+          page: page,
+          limit: rowsPerPage!,
+          sort: sortOrder,
+          ...(search && { search }),
+        },
       },
-    },
-    Boolean(userId),
-  );
+      Boolean(userId),
+    );
 
   const totalPages = credentialsData?.data?.totalPages ?? 0;
   const totalDocs = credentialsData?.data?.totalDocs ?? 0;
@@ -200,11 +198,11 @@ export default function CredentialsComponent() {
       },
     }) as ColumnDef<CredentialType>,
     columnHelper.accessor("createdAt", {
-      header: "Created at",
+      header: "Added on",
       cell: (info) => formatCredentialTimestamp(info.getValue()),
     }) as ColumnDef<CredentialType>,
     columnHelper.accessor("updatedAt", {
-      header: "Updated at",
+      header: "Updated on",
       cell: (info) => formatCredentialTimestamp(info.getValue()),
     }) as ColumnDef<CredentialType>,
     columnHelper.display({
