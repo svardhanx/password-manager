@@ -13,10 +13,10 @@ export function useGetUserCredentialsQuery(
   const url: string | null = buildUrlForGetRequest(endpoint, queryData);
 
   return useQuery({
-    queryKey: ["credentials"],
+    queryKey: ["credentials", url],
     enabled: enabled,
-    queryFn: async function () {
-      const response = await axiosInstance.get(url);
+    queryFn: async function ({ signal }) {
+      const response = await axiosInstance.get(url, { signal });
       return response.data;
     },
   });

@@ -4,16 +4,18 @@ import { useEffect, useMemo, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/hooks/redux-hooks";
 import { openCredentialModal } from "@/store/slices/credentials";
 import { CredentialType } from "@/types/password-credentials";
-import { Button, TextInput } from "@mantine/core";
+import { ActionIcon, Button, Menu, TextInput } from "@mantine/core";
 import DataTable from "@/ui/datatable";
 import { ColumnDef, createColumnHelper } from "@tanstack/react-table";
 import {
   ArrowUpDown,
+  Check,
   LayoutGrid,
   List,
   PlusCircle,
   Search,
 } from "lucide-react";
+import dayjs from "dayjs";
 import { useSession } from "@/lib/auth-client";
 import { useGetUserCredentialsQuery } from "@/hooks/useGetUserCredentialsQuery";
 import ViewPasswordModal from "./Modals/ViewPasswordModal";
@@ -36,6 +38,14 @@ import { logError } from "@/utils/logError";
 import SubHeader from "../Common/SubHeader";
 
 const columnHelper = createColumnHelper<CredentialType>();
+const sortOptions = ["earliest", "latest"] as const;
+
+function formatCredentialTimestamp(value?: string) {
+  if (!value) return "---";
+
+  const timestamp = dayjs(value);
+  return timestamp.isValid() ? timestamp.format("DD MMM YYYY, HH:mm") : "---";
+}
 
 export default function CredentialsComponent() {
   const dispatch = useAppDispatch();
@@ -49,6 +59,8 @@ export default function CredentialsComponent() {
   const [rowsPerPage, setRowsPerPage] = useState<string | null>("10");
 
   const [page, setPage] = useState<number>(1);
+  const [sortOrder, setSortOrder] =
+    useState<(typeof sortOptions)[number]>("earliest");
 
   const [search, setSearch] = useDebouncedState("", 400);
 
@@ -69,41 +81,27 @@ export default function CredentialsComponent() {
   // ! GET CREDENTIALS API HERE
   const {
     data: credentialsData,
-    dataUpdatedAt: credentialsDataUpdatedAt,
     isFetching: credentialsDataLoading,
-    refetch: refetchCredentialsData,
   } = useGetUserCredentialsQuery(
     {
       params: userId!,
       queryParams: {
         page: page,
         limit: rowsPerPage!,
+        sort: sortOrder,
         ...(search && { search }),
       },
     },
     Boolean(userId),
   );
 
-  const totalPages = credentialsData?.data?.totalPages;
-
-  const totalDocs = credentialsData?.data?.totalDocs;
-
-  useEffect(() => {
-    if (!userId) return;
-
-    refetchCredentialsData();
-  }, [page, rowsPerPage, search, userId, refetchCredentialsData]);
+  const totalPages = credentialsData?.data?.totalPages ?? 0;
+  const totalDocs = credentialsData?.data?.totalDocs ?? 0;
 
   const credentials = useMemo(() => {
-    if (!credentialsDataUpdatedAt) return [] as CredentialType[];
+    const credentials: CredentialType[] = credentialsData?.data?.docs ?? [];
 
-    const credentials = credentialsData?.data?.docs as CredentialType[];
-
-    if (credentials?.length === 0) {
-      return [] as CredentialType[];
-    }
-
-    return credentials?.map((credential) => ({
+    return credentials.map((credential) => ({
       _id: credential?._id,
       // userId: credential.userId,
       websiteLink: credential?.websiteLink,
@@ -113,8 +111,10 @@ export default function CredentialsComponent() {
       phone_number: credential.phone_number,
       username: credential.username,
       notes: credential.notes,
+      createdAt: credential.createdAt,
+      updatedAt: credential.updatedAt,
     }));
-  }, [credentialsDataUpdatedAt, credentialsData]);
+  }, [credentialsData]);
 
   async function copyEmailAddressToClipboard(email: string) {
     if (email === "" || !email) return;
@@ -199,6 +199,14 @@ export default function CredentialsComponent() {
         return notes;
       },
     }) as ColumnDef<CredentialType>,
+    columnHelper.accessor("createdAt", {
+      header: "Created at",
+      cell: (info) => formatCredentialTimestamp(info.getValue()),
+    }) as ColumnDef<CredentialType>,
+    columnHelper.accessor("updatedAt", {
+      header: "Updated at",
+      cell: (info) => formatCredentialTimestamp(info.getValue()),
+    }) as ColumnDef<CredentialType>,
     columnHelper.display({
       id: "actions",
       header: "Actions",
@@ -270,7 +278,31 @@ export default function CredentialsComponent() {
             description={"A list of all the credentials"}
           />
           <div className="flex items-center gap-2">
-            <ArrowUpDown size={17} className="cursor-pointer" />
+            <Menu shadow="md" position="bottom-end">
+              <Menu.Target>
+                <ActionIcon variant="transparent" aria-label="Sort credentials">
+                  <ArrowUpDown
+                    size={17}
+                    className="text-heading dark:text-white"
+                  />
+                </ActionIcon>
+              </Menu.Target>
+              <Menu.Dropdown>
+                {sortOptions.map((option) => (
+                  <Menu.Item
+                    key={option}
+                    aria-current={sortOrder === option ? "true" : undefined}
+                    rightSection={sortOrder === option && <Check size={14} />}
+                    onClick={() => {
+                      setSortOrder(option);
+                      setPage(1);
+                    }}
+                  >
+                    Sort by {option}
+                  </Menu.Item>
+                ))}
+              </Menu.Dropdown>
+            </Menu>
             <section className="flex items-center gap-1 rounded-md border-2 dark:border-none dark:bg-heading bg-white p-1">
               <Button
                 className="w-fit transition-all"

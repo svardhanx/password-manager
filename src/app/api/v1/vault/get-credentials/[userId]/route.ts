@@ -43,6 +43,7 @@ export async function GET(
     const page = searchParams.get("page");
     const limit = searchParams.get("limit");
     const search = searchParams.get("search")?.trim();
+    const sortDirection = searchParams.get("sort") === "latest" ? -1 : 1;
 
     if (!userId || userId === "") {
       return NextResponse.json(
@@ -71,6 +72,7 @@ export async function GET(
       {
         page: page ? parseInt(page) : 0,
         limit: limit ? parseInt(limit) : 10,
+        sort: { createdAt: sortDirection, _id: sortDirection },
       },
     );
 
