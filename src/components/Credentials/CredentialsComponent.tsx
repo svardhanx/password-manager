@@ -44,7 +44,7 @@ function formatCredentialTimestamp(value?: string) {
   if (!value) return "---";
 
   const timestamp = dayjs(value);
-  return timestamp.isValid() ? timestamp.format("DD MMM YYYY, HH:mm") : "---";
+  return timestamp.isValid() ? timestamp.format("DD MMM YYYY, h:mm A") : "---";
 }
 
 export default function CredentialsComponent() {
