@@ -37,6 +37,7 @@ export default function DataTable<TData>({
   const tableRows = table.getRowModel().rows;
 
   const totalNumberOfHeaders = tableHeaderGroups[0].headers.length;
+  const minTableWidth = `${table.getVisibleLeafColumns().length * 12}rem`;
 
   const skeletonRows = Array(5).fill(0);
 
@@ -48,7 +49,14 @@ export default function DataTable<TData>({
     <div className="text-black w-full">
       {!isLoading && (
         <ScrollArea w={"100%"} scrollbarSize={5} scrollbars="x">
-          <Table withTableBorder withRowBorders withColumnBorders>
+          <Table
+            layout="fixed"
+            w="100%"
+            miw={minTableWidth}
+            withTableBorder
+            withRowBorders
+            withColumnBorders
+          >
             <Table.Thead>
               {tableHeaderGroups.map((headerGroup) => {
                 const tableHeaders = headerGroup.headers;
@@ -87,7 +95,7 @@ export default function DataTable<TData>({
                         {cells.map((cell) => {
                           return (
                             <Table.Td key={cell.id}>
-                              <div>
+                              <div className="line-clamp-3 whitespace-pre-line wrap-anywhere">
                                 {flexRender(
                                   cell.column.columnDef.cell,
                                   cell.getContext(),
