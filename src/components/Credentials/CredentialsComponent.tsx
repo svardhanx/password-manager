@@ -266,8 +266,11 @@ export default function CredentialsComponent() {
 
       <TextInput
         defaultValue={search}
-        onChange={(e) => setSearch(e.currentTarget.value)}
-        placeholder="Search with website name..."
+        onChange={(e) => {
+          setSearch(e.currentTarget.value);
+          setPage(1);
+        }}
+        placeholder="Search by website name or email address..."
         className="w-full"
         leftSection={<Search size={18} />}
       />
