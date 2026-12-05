@@ -15,13 +15,13 @@ import {
   PlusCircle,
   Search,
 } from "lucide-react";
-import dayjs from "dayjs";
 import { useSession } from "@/lib/auth-client";
 import { useGetUserCredentialsQuery } from "@/hooks/useGetUserCredentialsQuery";
 import ViewPasswordModal from "./Modals/ViewPasswordModal";
 import { useRouter } from "next/navigation";
 import useVault from "@/hooks/use-vault-hook";
 import CredentialFormModal from "./Modals/CredentialFormModal";
+import CredentialDetailsModal from "./Modals/CredentialDetailsModal";
 import DeleteCredentialPopup from "./Modals/DeleteCredentialPopup";
 import { useDebouncedState, useOs } from "@mantine/hooks";
 import PaginationComponent from "../Common/PaginationComponent";
@@ -35,17 +35,11 @@ import toast from "react-hot-toast";
 import { clearPassword } from "@/store/slices/common";
 import Link from "next/link";
 import { logError } from "@/utils/logError";
+import { formatCredentialTimestamp } from "@/utils/formatCredentialTimestamp";
 import SubHeader from "../Common/SubHeader";
 
 const columnHelper = createColumnHelper<CredentialType>();
 const sortOptions = ["earliest", "latest"] as const;
-
-function formatCredentialTimestamp(value?: string) {
-  if (!value) return "---";
-
-  const timestamp = dayjs(value);
-  return timestamp.isValid() ? timestamp.format("DD MMM YYYY, h:mm A") : "---";
-}
 
 export default function CredentialsComponent() {
   const dispatch = useAppDispatch();
@@ -353,6 +347,7 @@ export default function CredentialsComponent() {
         />
       </div>
       <CredentialFormModal />
+      <CredentialDetailsModal />
       <ViewPasswordModal />
       <DeleteCredentialPopup />
     </div>

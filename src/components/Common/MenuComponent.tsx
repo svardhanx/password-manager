@@ -2,17 +2,20 @@
 
 import { useAppDispatch } from "@/hooks/redux-hooks";
 import {
+  openCredentialDetailsModal,
   openCredentialModal,
   openDeletePasswordModal,
 } from "@/store/slices/credentials";
 import { CredentialType } from "@/types/password-credentials";
 import { ActionIcon, Menu } from "@mantine/core";
-import { Ellipsis, Pencil, Trash } from "lucide-react";
+import { Ellipsis, Info, Pencil, Trash } from "lucide-react";
 
 export default function MenuComponent({
   original,
+  showMoreDetails = false,
 }: {
   original: CredentialType;
+  showMoreDetails?: boolean;
 }) {
   const dispatch = useAppDispatch();
 
@@ -30,6 +33,14 @@ export default function MenuComponent({
         </ActionIcon>
       </Menu.Target>
       <Menu.Dropdown>
+        {showMoreDetails && (
+          <Menu.Item
+            leftSection={<Info size={14} />}
+            onClick={() => dispatch(openCredentialDetailsModal(original))}
+          >
+            More details
+          </Menu.Item>
+        )}
         <Menu.Item
           leftSection={<Pencil size={14} />}
           onClick={() =>

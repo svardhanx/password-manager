@@ -15,6 +15,10 @@ interface VaultState {
     status: boolean;
     helperData: CredentialType | null;
   };
+  credentialDetails: {
+    status: boolean;
+    helperData: CredentialType | null;
+  };
   deletePassword: {
     status: boolean;
     helperData: CredentialType | null;
@@ -24,6 +28,7 @@ interface VaultState {
 const initialState: VaultState = {
   credentialModal: { status: false, helperData: null },
   viewPassword: { status: false, helperData: null },
+  credentialDetails: { status: false, helperData: null },
   deletePassword: { status: false, helperData: null },
 };
 
@@ -50,6 +55,14 @@ const credentialsSlice = createSlice({
       state.viewPassword.status = false;
       state.viewPassword.helperData = null;
     },
+    openCredentialDetailsModal(state, action: PayloadAction<CredentialType>) {
+      state.credentialDetails.status = true;
+      state.credentialDetails.helperData = action.payload;
+    },
+    closeCredentialDetailsModal(state) {
+      state.credentialDetails.status = false;
+      state.credentialDetails.helperData = null;
+    },
     openDeletePasswordModal(
       state,
       action: PayloadAction<CredentialType | null>
@@ -69,6 +82,8 @@ export const {
   closeCredentialModal,
   openViewPasswordModal,
   closeViewPasswordModal,
+  openCredentialDetailsModal,
+  closeCredentialDetailsModal,
   openDeletePasswordModal,
   closeDeletePasswordModal,
 } = credentialsSlice.actions;
