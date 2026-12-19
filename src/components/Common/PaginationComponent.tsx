@@ -1,5 +1,3 @@
-"use client";
-
 import { ViewType } from "@/types/view-type";
 import { Pagination, Select } from "@mantine/core";
 import { Dispatch, SetStateAction } from "react";

@@ -1,5 +1,3 @@
-"use client";
-
 import { useAppDispatch } from "@/hooks/redux-hooks";
 import { openViewPasswordModal } from "@/store/slices/credentials";
 import { CredentialType } from "@/types/password-credentials";

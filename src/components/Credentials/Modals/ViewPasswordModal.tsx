@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useEffectEvent, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/hooks/redux-hooks";
 import useVault from "@/hooks/use-vault-hook";
@@ -10,7 +8,7 @@ import revealPassword from "@/utils/revealPassword";
 import { Button, Modal, PasswordInput, Pill } from "@mantine/core";
 import { Copy } from "lucide-react";
 import toast from "react-hot-toast";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "@tanstack/react-router";
 
 const strengthColors: Record<NonNullable<PasswordStrength>, string> = {
   Weak: "bg-red-500! hover:bg-red-500!",
@@ -22,7 +20,7 @@ const strengthColors: Record<NonNullable<PasswordStrength>, string> = {
 export default function ViewPasswordModal() {
   const dispatch = useAppDispatch();
 
-  const router = useRouter();
+  const navigate = useNavigate();
 
   const { status, helperData } = useAppSelector(
     (state) => state.credentials.viewPassword,
@@ -68,7 +66,7 @@ export default function ViewPasswordModal() {
   function handleReUnlock() {
     lockVault();
     handleClose();
-    router.replace("/auth/unlock");
+    navigate({ to: "/auth/unlock", replace: true });
   }
 
   useEffect(() => {

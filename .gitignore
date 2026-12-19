@@ -13,9 +13,15 @@
 # testing
 /coverage
 
-# next.js
+# build output
+/.tanstack/
+/.nitro/
+/.output/
+/dist/
+/test-results/
+/playwright-report/
+# Legacy build caches
 /.next/
-/out/
 
 # production
 /build
@@ -32,6 +38,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -42,6 +49,5 @@ next-env.d.ts
 
 vault.db
 
-better-auth_migrations/
 
 /.vscode

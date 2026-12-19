@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import { authClientSignIn } from "@/lib/auth-client";
 import { loginSchema } from "@/lib/schema/loginSchema";
@@ -9,8 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, PasswordInput, TextInput } from "@mantine/core";
 import { ErrorContext } from "better-auth/react";
 import { KeyRound } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useAppDispatch } from "@/hooks/redux-hooks";
@@ -33,18 +30,7 @@ export default function LoginComponent() {
     resolver: zodResolver(loginSchema),
   });
 
-  // const [password, setPassword] = useState("");
-
-  // const { data: session } = useSession();
-
-  // const { data: userSaltData, status } = useGetUserSecurityQuery(
-  //   { id: session?.user.id },
-  //   Boolean(session?.user.id) && Boolean(password),
-  // );
-
-  const router = useRouter();
-
-  // const { unlockVault } = useVault();
+  const navigate = useNavigate();
 
   const [loading, setLoading] = useState<boolean>(false);
 
@@ -53,7 +39,6 @@ export default function LoginComponent() {
       {
         email: data.email,
         password: data.password,
-        // rememberMe: false,
       },
       {
         onRequest: () => {
@@ -61,8 +46,7 @@ export default function LoginComponent() {
         },
         onSuccess: async () => {
           dispatch(setPassword(data.password));
-          router.replace("/credentials");
-          // setPassword(data.password);
+          navigate({ to: "/credentials", replace: true });
         },
         onError: (ctx: ErrorContext) => {
           toast.error(ctx.error.message);
@@ -129,7 +113,7 @@ export default function LoginComponent() {
         </Button>
       </form>
       <p className="w-full text-sm dark:text-white text-center">
-        <Link href={"/auth/signup"} className="underline text-primary">
+        <Link to={"/auth/signup"} className="underline text-primary">
           Click here
         </Link>{" "}
         to signup!

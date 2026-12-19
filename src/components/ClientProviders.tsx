@@ -1,14 +1,12 @@
-"use client";
-
 import {
   createTheme,
   MantineProvider,
   MantineThemeOverride,
 } from "@mantine/core";
 import { Provider } from "react-redux";
-import store from "@/store/store";
+import { useState } from "react";
+import { createStore } from "@/store/store";
 import ApplicationLayout from "./ApplicationLayout";
-import "@mantine/core/styles.css";
 import { Toaster } from "react-hot-toast";
 import { ReactChildren } from "@/types/react-children-type";
 import VaultProvider from "@/context/VaultProvider";
@@ -36,14 +34,15 @@ export default function ClientProviders({ children }: ReactChildren) {
     primaryShade: 6,
   });
 
-  const queryClient = new QueryClient({
+  const [store] = useState(createStore);
+  const [queryClient] = useState(() => new QueryClient({
     defaultOptions: {
       queries: {
         refetchOnWindowFocus: false,
         retry: 1,
       },
     },
-  });
+  }));
 
   return (
     <Provider store={store}>

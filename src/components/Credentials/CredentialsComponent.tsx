@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useMemo, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/hooks/redux-hooks";
 import { openCredentialModal } from "@/store/slices/credentials";
@@ -18,7 +16,7 @@ import {
 import { useSession } from "@/lib/auth-client";
 import { useGetUserCredentialsQuery } from "@/hooks/useGetUserCredentialsQuery";
 import ViewPasswordModal from "./Modals/ViewPasswordModal";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "@tanstack/react-router";
 import useVault from "@/hooks/use-vault-hook";
 import CredentialFormModal from "./Modals/CredentialFormModal";
 import CredentialDetailsModal from "./Modals/CredentialDetailsModal";
@@ -33,7 +31,6 @@ import { ViewType } from "@/types/view-type";
 import { useGetUserSecurityQuery } from "@/hooks/useGetUserSecurityQuery";
 import toast from "react-hot-toast";
 import { clearPassword } from "@/store/slices/common";
-import Link from "next/link";
 import { logError } from "@/utils/logError";
 import { formatCredentialTimestamp } from "@/utils/formatCredentialTimestamp";
 import SubHeader from "../Common/SubHeader";
@@ -66,7 +63,7 @@ export default function CredentialsComponent() {
       Boolean(session?.user.id),
     );
 
-  const router = useRouter();
+  const navigate = useNavigate();
 
   const { unlockVault } = useVault();
 
@@ -127,13 +124,13 @@ export default function CredentialsComponent() {
         }
 
         return (
-          <Link
+          <a
             href={websiteLink}
             target="_blank"
             className="cursor-pointer hover:underline"
           >
             {websiteLink}
-          </Link>
+          </a>
         );
       },
     }) as ColumnDef<CredentialType>,
@@ -216,10 +213,10 @@ export default function CredentialsComponent() {
       try {
         const key = await unlockVault(password, userSaltData?.salt);
         if (!key) throw new Error("Error generating encryption key");
-        router.replace("/credentials");
+        navigate({ to: "/credentials", replace: true });
       } catch (error) {
         logError("error occurred when generating an encryption key", error);
-        router.push("/auth/unlock");
+        navigate({ to: "/auth/unlock" });
       } finally {
         clearPassword();
       }
@@ -228,7 +225,7 @@ export default function CredentialsComponent() {
     unlock();
   }, [
     password,
-    router,
+    navigate,
     userSaltData?.salt,
     unlockVault,
     userSaltDataUpdatedAt,
@@ -302,6 +299,7 @@ export default function CredentialsComponent() {
                 size="xs"
                 variant={view === "table" ? "primary" : "transparent"}
                 onClick={() => setView("table")}
+                  aria-label="Table view"
               >
                 <List size={18} className="text-heading dark:text-white" />
               </Button>
@@ -310,6 +308,7 @@ export default function CredentialsComponent() {
                 size="xs"
                 variant={view === "grid" ? "primary" : "transparent"}
                 onClick={() => setView("grid")}
+                  aria-label="Grid view"
               >
                 <LayoutGrid
                   size={18}

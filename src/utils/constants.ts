@@ -1,3 +1,3 @@
 export const BRAND_NAME: string = "Vault";
 
-export const baseURL = process.env.NEXT_PUBLIC_BASE_URL!;
+export const baseURL = import.meta.env.VITE_PUBLIC_BASE_URL || "/";

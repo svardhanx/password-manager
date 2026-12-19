@@ -1,15 +1,12 @@
-"use client";
-
 import { signupSchema } from "@/lib/schema/loginSchema";
 import { SignupFormFields } from "@/types/form-fields";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, PasswordInput, TextInput } from "@mantine/core";
 import { KeyRound } from "lucide-react";
-import Link from "next/link";
 import { Controller, useForm } from "react-hook-form";
 import { authClientSignUp } from "../../lib/auth-client";
 import toast from "react-hot-toast";
-import { useRouter } from "next/navigation";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { ErrorContext } from "better-auth/react";
 import { useRegisterUserMutation } from "@/hooks/useRegisterUserMutation";
@@ -36,7 +33,7 @@ export default function SignUpComponent() {
 
   const [loading, setLoading] = useState<boolean>(false);
 
-  const router = useRouter();
+  const navigate = useNavigate();
 
   const { unlockVault } = useVault();
 
@@ -74,7 +71,7 @@ export default function SignUpComponent() {
           };
           await registerMutation.mutateAsync(payload);
           setLoading(false);
-          router.push("/auth/login");
+          navigate({ to: "/auth/login" });
         },
         onError: (ctx: ErrorContext) => {
           toast.error(ctx.error.message);
@@ -161,7 +158,7 @@ export default function SignUpComponent() {
       </form>
       <p className="w-full text-sm text-black dark:text-white text-center">
         Already have an account?{" "}
-        <Link href={"/auth/login"} className="underline text-primary">
+        <Link to={"/auth/login"} className="underline text-primary">
           Login
         </Link>
       </p>
