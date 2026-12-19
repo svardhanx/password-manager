@@ -45,3 +45,5 @@ vault.db
 better-auth_migrations/
 
 /.vscode
+
+/.output
