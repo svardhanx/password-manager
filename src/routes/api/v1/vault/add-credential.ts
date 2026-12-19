@@ -53,7 +53,7 @@ export const Route = createFileRoute("/api/v1/vault/add-credential")({
             {
               success: true,
               errors: null,
-              message: "Credential added.",
+              message: "Credential added",
             },
             { status: 201 },
           );
