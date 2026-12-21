@@ -2,13 +2,12 @@ import { configureStore } from "@reduxjs/toolkit";
 import commonReducer from "./slices/common";
 import credentialsReducer from "./slices/credentials";
 
-const store = configureStore({
+export const createStore = () => configureStore({
   reducer: { common: commonReducer, credentials: credentialsReducer },
   devTools: true,
 });
 
-export type AppRootState = ReturnType<typeof store.getState>;
+type AppStore = ReturnType<typeof createStore>;
+export type AppRootState = ReturnType<AppStore["getState"]>;
 
-export type AppDispatch = typeof store.dispatch;
-
-export default store;
+export type AppDispatch = AppStore["dispatch"];

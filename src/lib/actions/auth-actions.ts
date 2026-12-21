@@ -1,4 +1,3 @@
-import { headers } from "next/headers";
 import { auth } from "../auth";
 import { logError } from "@/utils/logError";
 
@@ -25,11 +24,11 @@ export async function signIn(email: string, password: string) {
   return result;
 }
 
-export async function deleteUser(password: string) {
+export async function deleteUser(password: string, headers: Headers) {
   try {
     const result = await auth.api.deleteUser({
       body: { password },
-      headers: await headers(),
+      headers,
     });
     return result;
   } catch (error) {

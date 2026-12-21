@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useState } from "react";
 import {
   Button,
@@ -25,7 +23,7 @@ import { useAddUserCredentialMutation } from "@/hooks/useAddUserCredentialMutati
 import revealPassword from "@/utils/revealPassword";
 import { useUpdateUserCredentialMutation } from "@/hooks/useUpdateUserCredentialMutation";
 import { generatePassword } from "@/utils/generatePassword";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "@tanstack/react-router";
 import { logError } from "@/utils/logError";
 
 type CredentialFormValues = CredentialType & {
@@ -49,7 +47,7 @@ export default function CredentialFormModal() {
   const [hasPasswordEncryptionFailed, setHasPasswordEncryptionFailed] =
     useState<boolean>(false);
 
-  const router = useRouter();
+  const navigate = useNavigate();
 
   const status = useAppSelector(
     (state) => state.credentials.credentialModal.status,
@@ -95,7 +93,7 @@ export default function CredentialFormModal() {
   function handleReUnlock() {
     lockVault();
     handleClose();
-    router.replace("/auth/unlock");
+    navigate({ to: "/auth/unlock", replace: true });
   }
 
   async function credentialsSubmitHandler(data: CredentialType) {

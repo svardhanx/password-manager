@@ -26,9 +26,11 @@ export async function connectMongo() {
   }
 }
 
-export const db = new Kysely({
-  dialect: new LibsqlDialect({
-    url: process.env.TURSO_DATABASE_URL!,
-    authToken: process.env.TURSO_AUTH_TOKEN!,
-  }),
-});
+export function createAuthDb() {
+  return new Kysely({
+    dialect: new LibsqlDialect({
+      url: process.env.TURSO_DATABASE_URL!,
+      authToken: process.env.TURSO_AUTH_TOKEN!,
+    }),
+  });
+}
