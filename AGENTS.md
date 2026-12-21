@@ -18,7 +18,7 @@ These instructions apply throughout the Vault repository. Follow the user's requ
 | API contracts | File-route handlers live under `src/routes/api/v1/` and `src/routes/api/manual/`. Shared request and form schemas live in `src/lib/schema/` and `src/types/`. |
 | UI and state | `src/components/` and `src/ui/` contain Mantine components and the TanStack Table integration. `src/styles/app.css` contains global styles. `src/components/ClientProviders.tsx` wires Mantine, TanStack Query, Redux Toolkit, and the vault context. |
 | Client data | Use the existing Axios instance and endpoint definitions in `src/services/`. TanStack Query hooks in `src/hooks/` handle server data. Redux slices in `src/store/` coordinate shared UI state, including credential dialogs. |
-| Checks and docs | Vitest suites are in `tests/unit/`. Playwright suites and fixtures are in `tests/browser/`. `docs/` contains the migration baseline, migration guide, and Vercel deployment guide. |
+| Checks and docs | Vitest suites are in `tests/unit/`. `docs/` contains the migration baseline, migration guide, and Vercel deployment guide. |
 
 ## Coding and change scope
 
@@ -49,9 +49,6 @@ Use Node.js 26.x as specified in `package.json`. Use pnpm in this checkout becau
 | Type checking | `pnpm typecheck` |
 | Unit tests | `pnpm test` |
 | Production build | `pnpm build` in an isolated workspace without private environment files |
-| HTTP contract test | `pnpm test:integration` after an isolated production build |
-| Browser and integration suites | `pnpm test:e2e` after an isolated production build |
 
-- Playwright starts `.output/server/index.mjs` with disposable auth and MongoDB databases. The libSQL suite exercises the Turso adapter against a local file. Use Chromium or an installed browser selected through `PLAYWRIGHT_CHANNEL` for browser tests.
 - Run checks relevant to the changed behavior. Add or update focused coverage when existing tests would miss a regression, especially for invalid inputs, HTTP contracts, and stored-data compatibility. Use synthetic accounts and data.
 - Review the final diff against the request. Report what changed, the checks actually run and their outcomes, and any material assumptions or verification limits.

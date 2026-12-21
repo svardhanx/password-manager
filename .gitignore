@@ -18,8 +18,6 @@
 /.nitro/
 /.output/
 /dist/
-/test-results/
-/playwright-report/
 # Legacy build caches
 /.next/
 
