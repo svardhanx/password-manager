@@ -1,15 +1,13 @@
-"use client";
-
 import { useState } from "react";
 import useVault from "@/hooks/use-vault-hook";
 import { authClientSignOut } from "@/lib/auth-client";
 import { BRAND_NAME } from "@/utils/constants";
 import { ActionIcon, Button, useMantineColorScheme } from "@mantine/core";
 import { KeyRound, LogOut, Moon, Sun } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "@tanstack/react-router";
 
 export default function Header() {
-  const router = useRouter();
+  const navigate = useNavigate();
 
   const [loading, setLoading] = useState<boolean>(false);
 
@@ -27,7 +25,7 @@ export default function Header() {
         },
         onSuccess: () => {
           lockVault();
-          router.push("/auth/login");
+          navigate({ to: "/auth/login" });
         },
       },
     });
@@ -39,7 +37,7 @@ export default function Header() {
         <KeyRound className="text-primary" />
         <h3
           className="text-xl font-semibold text-heading cursor-pointer dark:text-white"
-          onClick={() => router.push("/")}
+          onClick={() => navigate({ to: "/" })}
         >
           {BRAND_NAME}
         </h3>

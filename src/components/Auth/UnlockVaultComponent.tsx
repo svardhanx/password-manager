@@ -1,5 +1,3 @@
-"use client";
-
 import { useAppDispatch } from "@/hooks/redux-hooks";
 import useVault from "@/hooks/use-vault-hook";
 import { useGetUserSecurityQuery } from "@/hooks/useGetUserSecurityQuery";
@@ -9,7 +7,7 @@ import decryptData from "@/utils/decrypt";
 import { logError } from "@/utils/logError";
 import { Button, PasswordInput } from "@mantine/core";
 import { KeyRound } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
@@ -23,7 +21,7 @@ export default function UnlockVaultComponent() {
 
   const [loading, setLoading] = useState<boolean>(false);
 
-  const router = useRouter();
+  const navigate = useNavigate();
 
   const { unlockVault } = useVault();
 
@@ -34,7 +32,7 @@ export default function UnlockVaultComponent() {
           setLoading(true);
         },
         onSuccess: () => {
-          router.push("/auth/login");
+          navigate({ to: "/auth/login" });
         },
       },
     });
@@ -61,7 +59,7 @@ export default function UnlockVaultComponent() {
 
       await decryptData(userSaltData?.encryptedVerifier, key);
 
-      router.replace("/credentials");
+      navigate({ to: "/credentials", replace: true });
     } catch (error) {
       logError("Error decrypting", error);
       toast.error("Incorrect password");

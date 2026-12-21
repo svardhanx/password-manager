@@ -1,5 +1,3 @@
-"use client";
-
 import { ScrollArea, Skeleton, Table } from "@mantine/core";
 import {
   ColumnDef,
@@ -8,7 +6,6 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { nanoid } from "nanoid";
-import Image from "next/image";
 
 interface Props<TData> {
   columns: ColumnDef<TData>[];
@@ -137,7 +134,7 @@ export default function DataTable<TData>({
 
       {!isLoading && tableRows.length === 0 && (
         <div className="flex flex-col justify-center items-center w-full mx-auto space-y-3 p-15">
-          <Image
+          <img
             src={"/assets/images/no-data-img.svg"}
             alt="No data Image"
             width={300}

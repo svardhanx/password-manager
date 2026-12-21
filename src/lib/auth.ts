@@ -1,18 +1,18 @@
-import { db } from "@/db/dbConfig";
+import { createAuthDb } from "../db/dbConfig";
 import { betterAuth } from "better-auth";
-import { nextCookies } from "better-auth/next-js";
-import Database from "better-sqlite3";
+import { tanstackStartCookies } from "better-auth/tanstack-start";
+import { DatabaseSync } from "node:sqlite";
 
 function getDatabase() {
   const databaseMode = process.env.DATABASE_MODE;
 
   if (databaseMode === "local") {
-    return new Database("./vault.db");
+    return new DatabaseSync(process.env.SQLITE_PATH || "./vault.db");
   }
 
   return {
-    db,
-    type: "sqlite",
+    db: createAuthDb(),
+    type: "sqlite" as const,
   };
 }
 
@@ -25,5 +25,5 @@ export const auth = betterAuth({
   user: {
     deleteUser: { enabled: true },
   },
-  plugins: [nextCookies()],
+  plugins: [tanstackStartCookies()],
 });

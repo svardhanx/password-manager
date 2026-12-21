@@ -1,5 +1,3 @@
-"use client";
-
 import { useAppDispatch, useAppSelector } from "@/hooks/redux-hooks";
 import { closeCredentialDetailsModal } from "@/store/slices/credentials";
 import { formatCredentialTimestamp } from "@/utils/formatCredentialTimestamp";

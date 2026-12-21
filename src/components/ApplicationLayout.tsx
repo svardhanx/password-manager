@@ -1,11 +1,9 @@
-"use client";
-
-import { usePathname } from "next/navigation";
+import { useRouterState } from "@tanstack/react-router";
 import Header from "./Header/Header";
 import { ReactChildren } from "@/types/react-children-type";
 
 export default function ApplicationLayout({ children }: ReactChildren) {
-  const pathname = usePathname();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const isAuthRoute = pathname.startsWith("/auth");
 
   if (isAuthRoute) {
