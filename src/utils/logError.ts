@@ -1,7 +1,5 @@
-const env = process.env.ENV_MODE;
-
 export function logError(prefix: string = "error occurred", error: unknown) {
-  if (env === "production") return;
+  if (import.meta.env.PROD) return;
 
   console.error(`[DEBUG] ${prefix} - ${error} `);
 }
